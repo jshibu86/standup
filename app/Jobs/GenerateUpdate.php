@@ -9,7 +9,7 @@ use App\Services\GmailService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Laravel\Ai\Enums\Lab;
-
+use App\Jobs\SendAlert;
 class GenerateUpdate implements ShouldQueue
 {
     use Queueable;
@@ -49,7 +49,7 @@ class GenerateUpdate implements ShouldQueue
             timeout: 60,
         );
 
-        DailyUpdate::updateOrCreate(
+        $update = DailyUpdate::updateOrCreate(
             ['user_id' => $this->userId, 'work_date' => $today],
             [
                 'done' => $result['done'],
@@ -63,6 +63,10 @@ class GenerateUpdate implements ShouldQueue
                 ],
             ]
         );
+
+        if (! $this->replaceDraft) {
+            SendAlert::dispatch($update->id);
+        }
 
         return 'Summary created. Please check it.';
     }
