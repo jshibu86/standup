@@ -1,0 +1,29 @@
+x-app: &app
+    build: .
+    volumes: [".:/app"]
+    depends_on: [mysql, redis]
+
+services:
+    app:
+        <<: *app
+        command: php artisan serve --host=0.0.0.0 --port=8000
+        ports: ["8090:8000"]
+    horizon:
+        <<: *app
+        command: php artisan horizon
+        profiles: ["workers"]
+    scheduler:
+        <<: *app
+        command: php artisan schedule:work
+        profiles: ["workers"]
+    mysql:
+        image: mysql:8.4
+        environment:
+            MYSQL_DATABASE: standup
+            MYSQL_ROOT_PASSWORD: secret
+        volumes: ["dbdata:/var/lib/mysql"]
+    redis:
+        image: redis:7
+
+volumes:
+    dbdata:

@@ -1,0 +1,71 @@
+:root {
+    --brand: #4f46e5;
+    --brand-dark: #3730a3;
+}
+
+body {
+    background: #f4f6fb;
+}
+
+.topbar {
+    background: linear-gradient(90deg, var(--brand), var(--brand-dark));
+}
+
+.card {
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(30, 41, 59, 0.08);
+}
+
+.field-card {
+    border-top: 4px solid var(--accent);
+}
+.field-card i.field-icon {
+    color: var(--accent);
+}
+.field-card textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+.field-done {
+    --accent: #16a34a;
+}
+.field-pending {
+    --accent: #d97706;
+}
+.field-blockers {
+    --accent: #dc2626;
+}
+.field-plan {
+    --accent: #2563eb;
+}
+
+.btn-brand {
+    background: var(--brand);
+    color: #fff;
+}
+.btn-brand:hover,
+.btn-brand:focus {
+    background: var(--brand-dark);
+    color: #fff;
+}
+
+.step-no {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 50%;
+    background: #eef2ff;
+    color: var(--brand);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sample {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    font-size: 0.85rem;
+}
