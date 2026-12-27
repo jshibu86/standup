@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Ai\Agents\TeamAdvisor;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Ai\Enums\Lab;
+use App\Models\Team;
 class TeamController extends Controller
 {
     public function index()
@@ -22,6 +23,14 @@ class TeamController extends Controller
        $advice = Cache::get('team-advice:'.today()->toDateString());
 
        return view('team', compact('members', 'updates', 'advice'));
+    }
+
+    private function teamIds()
+    {
+        $ids = Team::where('lead_id', auth()->id())->pluck('id');
+        abort_if($ids->isEmpty(), 403);
+
+        return $ids;
     }
 
     public function suggest()

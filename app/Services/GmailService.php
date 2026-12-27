@@ -16,7 +16,10 @@ class GmailService
 
         if ($account->expires_at->copy()->subMinute()->isPast()) {
             $token = $client->fetchAccessTokenWithRefreshToken($account->refresh_token);
-            abort_if(isset($token['error']), 401, 'Please reconnect your Google account.');
+            if (isset($token['error'])) {
+                $account->update(['refresh_token' => null]);
+                abort(401, 'Please log out, log in again and reconnect Gmail.');
+            }
 
             $account->update([
                 'access_token' => $token['access_token'],

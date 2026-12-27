@@ -60,6 +60,8 @@ class GenerateUpdate implements ShouldQueue
                     'speak' => $result['speak'],
                     'prepare' => $result['prepare'],
                     'scheduled' => $result['scheduled'],
+                    'contact' => $result['contact'],
+                    'summary' => $result['summary'],
                 ],
             ]
         );
