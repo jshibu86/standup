@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Home') | {{ $siteName }}</title>
     @if ($siteIcon) <link rel="icon" href="{{ asset($siteIcon) }}"> @endif
+    <script>
+        function applyTheme(color, mode) {
+            const root = document.documentElement;
+            root.dataset.color = color || localStorage.getItem('color') || 'indigo';
+            root.dataset.bsTheme = mode || localStorage.getItem('mode') || 'light';
+        }
+        try { applyTheme(); } catch (e) {}
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
     <link href="{{ asset('css/standup.css') }}" rel="stylesheet">
@@ -52,6 +60,20 @@
                 show();
             });
         })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('click', e => {
+            const item = e.target.closest('[data-set-color], [data-set-mode]');
+            if (!item) return;
+            const { setColor, setMode } = item.dataset;
+            try {
+                if (setColor) localStorage.setItem('color', setColor);
+                if (setMode) localStorage.setItem('mode', setMode);
+            } catch (err) {}
+            applyTheme(setColor || document.documentElement.dataset.color,
+                    setMode || document.documentElement.dataset.bsTheme);
+        });
     </script>
     @stack('scripts')
 </body>
