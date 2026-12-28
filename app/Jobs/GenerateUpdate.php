@@ -42,16 +42,27 @@ class GenerateUpdate implements ShouldQueue
         $commits = app(\App\Services\GitHubService::class)
             ->commits(\App\Models\User::findOrFail($this->userId));
 
-        $result = (new UpdateSummarizer)->prompt(
-            'Today: '.today()->format('l, d M Y')
-                ."\nMail sent: ".$mails[0]['date']
-                ."\nCarried over: ".implode('; ', $previous?->pending ?? [])
-                ."\nCommits: ".implode('; ', $commits)
-                ."\n\nMail:\n".$mails[0]['body'],
-            provider: Lab::Gemini,
-            model: 'gemini-3.5-flash-lite',
-            timeout: 60,
-        );
+        $prompt = 'Today: '.today()->format('l, d M Y')
+            ."\nMail sent: ".$mails[0]['date']
+            ."\nCarried over: ".implode('; ', $previous?->pending ?? [])
+            ."\nCommits: ".implode('; ', $commits)
+            ."\n\nMail:\n".$mails[0]['body'];
+
+        $models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+
+        foreach ($models as $model) {
+            try {
+                $result = (new UpdateSummarizer)->prompt(
+                    $prompt, provider: Lab::Gemini, model: $model, timeout: 35,
+                );
+                break;
+            } catch (\Laravel\Ai\Exceptions\ProviderOverloadedException
+                | \Laravel\Ai\Exceptions\ProviderConnectionException $e) {
+                if ($model === end($models)) {
+                    throw $e;
+                }
+            }
+        }
 
         $update = DailyUpdate::updateOrCreate(
             ['user_id' => $this->userId, 'work_date' => $today],

@@ -61,7 +61,6 @@
                     <p class="mb-0 lh-lg" id="speakText">{{ implode(' ', $brief['speak']) }}</p>
                 </div>
             @endif
-
             <form method="post" action="{{ route('update.confirm') }}" id="updateForm">
                 @csrf
                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -89,7 +88,21 @@
                         </div>
                     @endforeach
                 </div>
+                <div class="row mt-4">
+                    <div class="col-lg-12">
+                        <div class="card card-body mb-3 git-side">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="avatar">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                                <h2 class="h6 fw-bold mb-0 me-auto text-truncate">{{ auth()->user()->name }}</h2>
+                                <span class="badge rounded-pill {{ $confirmed ? 'bg-success' : 'bg-warning text-dark' }}">
+                                    {{ $confirmed ? 'Confirmed' : 'Draft' }}
+                                </span>
+                            </div>
 
+                            @include('partials.git-map', ['user' => auth()->user(), 'open' => false])
+                        </div>
+                    </div>
+                </div>
                 <div class="d-grid d-md-flex justify-content-md-end mt-3">
                     <button class="btn btn-brand btn-lg px-5"><i class="fas fa-check-double me-2"></i>{{ $confirmed ? 'Save changes' : 'Confirm update' }}</button>
                 </div>
@@ -136,6 +149,9 @@
     document.getElementById('copySpeak')?.addEventListener('click', async function () {
         await navigator.clipboard.writeText(document.getElementById('speakText').textContent.trim());
         this.textContent = 'Copied';
+    });
+    document.querySelectorAll('.git-side .git-map').forEach(map => {
+        map.scrollLeft = map.scrollWidth;
     });
 </script>
 @endpush

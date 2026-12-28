@@ -8,6 +8,7 @@ use App\Models\GoogleAccount;
 use App\Services\GmailService;
 use Illuminate\Http\Request;
 use Laravel\Ai\Enums\Lab;
+use App\Models\Blocker;
 
 class UpdateController extends Controller
 {
@@ -66,7 +67,15 @@ class UpdateController extends Controller
     {
         $job = new \App\Jobs\GenerateUpdate(auth()->id(), replaceDraft: true);
 
-        return back()->with('status', $job->handle($gmail));
+        try {
+            $message = $job->handle($gmail);
+        } catch (\Laravel\Ai\Exceptions\ProviderOverloadedException
+            | \Laravel\Ai\Exceptions\ProviderConnectionException $e) {
+            report($e);
+            $message = 'The AI service is busy. Please try again in a few minutes.';
+        }
+
+        return back()->with('status', $message);
     }
 
     public function confirm(Request $request)

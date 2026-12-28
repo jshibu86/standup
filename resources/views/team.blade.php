@@ -37,7 +37,7 @@
         @endforeach
     </div></div></div>
 @endif
-
+@include('partials.team-map', ['members' => $members])
 <div class="row g-4">
     @foreach ($members as $member)
         @php $update = $updates->get($member->id); @endphp
@@ -62,6 +62,7 @@
                 @else
                     <p class="text-muted mb-0">No update received yet.</p>
                 @endif
+                @include('partials.git-map', ['user' => $member, 'open' => false])
             </div></div>
         </div>
     @endforeach

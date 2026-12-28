@@ -46,7 +46,14 @@ class WeeklyReportController extends Controller
     {
         $this->allow($report->team);
 
-        return Pdf::loadView('weekly-report-pdf', compact('report'))
-            ->download('weekly-report-'.$report->id.'.pdf');
+        $file = \App\Models\Setting::values()['logo'] ?? null;
+        $path = $file ? public_path($file) : null;
+        $logo = $path && is_file($path)
+            ? 'data:'.mime_content_type($path).';base64,'.base64_encode(file_get_contents($path))
+            : null;
+
+        return Pdf::loadView('weekly-report-pdf', compact('report', 'logo'))
+            ->setPaper('a4')
+            ->download(\Illuminate\Support\Str::slug($report->team->name).'-report-'.$report->id.'.pdf');
     }
 }
