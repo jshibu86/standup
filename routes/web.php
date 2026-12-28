@@ -36,4 +36,7 @@ Route::middleware('auth')->group(function () {
 
         return redirect('/login');
     });
+
+    Route::get('/settings', [\App\Http\Controllers\SettingController::class, 'edit']);
+    Route::post('/settings', [\App\Http\Controllers\SettingController::class, 'update']);
 });

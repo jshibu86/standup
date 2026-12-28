@@ -19,6 +19,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \Illuminate\Support\Facades\View::composer('*', function ($view) {
+            $settings = \App\Models\Setting::values();
+
+            $view->with([
+                'siteName' => $settings['site_name'] ?? 'StandUp',
+                'siteLogo' => $settings['logo'] ?? null,
+                'siteIcon' => $settings['favicon'] ?? null,
+            ]);
+        });
     }
 }

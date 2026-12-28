@@ -1,20 +1,7 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Team view | StandUp</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-    <link href="{{ asset('css/standup.css') }}" rel="stylesheet">
-</head>
-<body>
-<nav class="navbar navbar-dark topbar">
-    <div class="container">
-        <span class="navbar-brand"><i class="fas fa-users me-2"></i>StandUp</span>
-        <a class="text-white small" href="/dashboard"><i class="fas fa-user me-1"></i>My update</a>
-    </div>
-</nav>
+@extends('layouts.app')
+@section('title', 'Team view')
+
+@section('content')
 
 <main class="container py-4">
     <h1 class="h3">Team view</h1>
@@ -94,5 +81,4 @@
         @endforeach
     </div>
 </main>
-</body>
-</html>
+@endsection

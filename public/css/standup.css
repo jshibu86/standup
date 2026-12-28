@@ -69,3 +69,19 @@ body {
     border-radius: 10px;
     font-size: 0.85rem;
 }
+.menu-link {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    padding: 0.35rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+.menu-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.15);
+}
+.menu-link.active {
+    color: var(--brand-dark);
+    background: #fff;
+    font-weight: 600;
+}

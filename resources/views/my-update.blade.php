@@ -7,24 +7,10 @@
     ];
     $confirmed = (bool) $update?->confirmed_at;
 @endphp
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My update | StandUp</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-    <link href="{{ asset('css/standup.css') }}" rel="stylesheet">
-</head>
-<body>
+@extends('layouts.app')
+@section('title', 'My Update')
 
-<nav class="navbar navbar-dark topbar">
-    <div class="container">
-        <span class="navbar-brand"><i class="fas fa-users me-2"></i>StandUp</span>
-        <span class="text-white small"><i class="fas fa-user-circle me-1"></i>{{ auth()->user()->name }}</span>
-    </div>
-</nav>
+@section('content')
 
 <main class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
@@ -138,7 +124,8 @@ Today: Test the export</pre>
         </aside>
     </div>
 </main>
-
+@endsection
+@push('scripts')
 <script>
     document.getElementById('generateForm').addEventListener('submit', function () {
         const button = this.querySelector('button');
@@ -146,5 +133,4 @@ Today: Test the export</pre>
         button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Reading your mail...';
     });
 </script>
-</body>
-</html>
+@endpush

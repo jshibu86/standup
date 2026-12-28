@@ -1,12 +1,7 @@
-<!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin | StandUp</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-<link href="{{ asset('css/standup.css') }}" rel="stylesheet">
-<body>
-@include('partials.nav')
+@extends('layouts.app')
+@section('title', 'Admin')
+
+@section('content')
 <main class="container py-4">
     @if (session('status')) <div class="alert alert-info">{{ session('status') }}</div> @endif
     @if ($errors->any()) <div class="alert alert-danger">{{ $errors->first() }}</div> @endif
@@ -46,4 +41,4 @@
         </div></div>
     @endforeach
 </main>
-</body>
+@endsection
