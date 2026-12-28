@@ -2,26 +2,38 @@
 @section('title', 'Settings')
 
 @section('content')
-<main class="container py-4" style="max-width:640px">
-    @if (session('status')) <div class="alert alert-success">{{ session('status') }}</div> @endif
-    @if ($errors->any()) <div class="alert alert-danger">{{ $errors->first() }}</div> @endif
+<div class="page-hero mb-4">
+    <h1 class="h3 mb-1">Site settings</h1>
+    <p class="mb-0 opacity-75">Change your site name, logo and icon.</p>
+</div>
 
-    <form method="post" action="/settings" enctype="multipart/form-data" class="card card-body">
-        @csrf
-        <h1 class="h4"><i class="fas fa-sliders-h me-2"></i>Site settings</h1>
+@include('partials.alerts')
 
-        <label class="form-label mt-3">Site name</label>
-        <input class="form-control" name="site_name" value="{{ old('site_name', $siteName) }}" required>
-
-        <label class="form-label mt-3">Logo (PNG, JPG or WebP, up to 1 MB)</label>
-        @if ($siteLogo) <img src="{{ asset($siteLogo) }}" alt="Current logo" height="48" class="align-self-start mb-2"> @endif
-        <input class="form-control" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp">
-
-        <label class="form-label mt-3">Site icon (PNG or ICO, square)</label>
-        @if ($siteIcon) <img src="{{ asset($siteIcon) }}" alt="Current icon" width="32" height="32" class="mb-2"> @endif
-        <input class="form-control" type="file" name="favicon" accept=".png,.ico">
-
-        <button class="btn btn-brand mt-4"><i class="fas fa-save me-1"></i>Save settings</button>
-    </form>
-</main>
+<form method="post" action="/settings" enctype="multipart/form-data">
+    @csrf
+    <div class="card card-body mb-4">
+        <label class="fw-bold mb-2" for="site_name">Site name</label>
+        <input class="form-control" id="site_name" name="site_name" value="{{ old('site_name', $siteName) }}" required>
+    </div>
+    <div class="row g-4">
+        @foreach ([['logo', 'Logo', $siteLogo, '.png,.jpg,.jpeg,.webp'], ['favicon', 'Site icon', $siteIcon, '.png,.ico']] as [$name, $label, $current, $accept])
+            <div class="col-md-6">
+                <div class="card team-card h-100"><div class="card-body text-center">
+                    <h2 class="h6 fw-bold">{{ $label }}</h2>
+                    <div class="d-flex align-items-center justify-content-center bg-light rounded mb-3" style="height:100px">
+                        @if ($current)
+                            <img src="{{ asset($current) }}" alt="{{ $label }}" style="max-height:70px;max-width:90%">
+                        @else
+                            <i class="far fa-image fa-2x text-muted"></i>
+                        @endif
+                    </div>
+                    <input class="form-control" type="file" name="{{ $name }}" accept="{{ $accept }}">
+                </div></div>
+            </div>
+        @endforeach
+    </div>
+    <div class="d-grid d-md-flex justify-content-md-end mt-4">
+        <button class="btn btn-brand btn-lg px-5"><i class="fas fa-save me-2"></i>Save settings</button>
+    </div>
+</form>
 @endsection

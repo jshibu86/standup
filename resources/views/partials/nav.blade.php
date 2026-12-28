@@ -8,14 +8,13 @@
 @endphp
 <nav class="navbar navbar-dark topbar">
     <div class="container">
-        <span class="navbar-brand">
+        <a class="navbar-brand" href="/dashboard">
             @if ($siteLogo)
-                <img src="{{ asset($siteLogo) }}" alt="" height="32" class="me-2">
+                <img src="{{ asset($siteLogo) }}" alt="{{ $siteName }}" class="brand-logo">
             @else
-                <i class="fas fa-users me-2"></i>
+                <i class="fas fa-users me-2"></i>{{ $siteName }}
             @endif
-            {{ $siteName }}
-        </span>
+        </a>
         <div class="d-flex flex-wrap gap-2 align-items-center">
             @foreach ($menus as [$path, $label, $icon, $visible])
                 @if ($visible)

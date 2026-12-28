@@ -1,136 +1,141 @@
-@php
-    $meta = [
-        'done'     => ['Done', 'fa-check-circle', 'What did you finish?'],
-        'pending'  => ['Pending', 'fa-hourglass-half', 'What is still open?'],
-        'blockers' => ['Blockers', 'fa-exclamation-triangle', 'What is stopping you? Leave empty if nothing.'],
-        'plan'     => ["Today's plan", 'fa-bullseye', 'What will you work on today?'],
-    ];
-    $confirmed = (bool) $update?->confirmed_at;
-@endphp
 @extends('layouts.app')
-@section('title', 'My Update')
+@section('title', 'My update')
 
 @section('content')
+@php
+    $meta = [
+        'done' => ['Completed', 'fa-check-circle'],
+        'pending' => ['Pending', 'fa-hourglass-half'],
+        'blockers' => ['Blockers', 'fa-exclamation-triangle'],
+        'plan' => ["Today's plan", 'fa-bullseye'],
+    ];
+    $confirmed = (bool) $update?->confirmed_at;
+    $brief = $update?->brief ?? [];
+@endphp
 
-<main class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div>
-            <h1 class="h3 mb-1">My update</h1>
-            <span class="text-muted"><i class="far fa-calendar-alt me-1"></i>{{ today()->format('l, d M Y') }}</span>
-            @if ($confirmed)
-                <span class="badge bg-success ms-2"><i class="fas fa-check me-1"></i>Confirmed {{ $update->confirmed_at->format('h:i A') }}</span>
-            @elseif ($update)
-                <span class="badge bg-warning text-dark ms-2"><i class="fas fa-pen me-1"></i>Draft</span>
-            @else
-                <span class="badge bg-secondary ms-2">Not generated</span>
-            @endif
-        </div>
-
+<div class="page-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Hello, {{ auth()->user()->name }}</h1>
+        <p class="mb-2 opacity-75">{{ today()->format('l, d M Y') }}</p>
+        <span class="badge rounded-pill bg-light text-dark">
+            {{ $confirmed ? 'Confirmed '.$update->confirmed_at->format('h:i A') : ($update ? 'Draft: please check' : 'Not generated') }}
+        </span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        @if ($update)
+            @foreach ($fields as $field)
+                <div class="stat"><strong>{{ count($update->$field) }}</strong><span>{{ $meta[$field][0] }}</span></div>
+            @endforeach
+        @endif
         <form method="post" action="{{ route('update.generate') }}" id="generateForm">
             @csrf
-            <button class="btn btn-brand" @disabled($confirmed)>
-                <i class="fas fa-magic me-1"></i>Generate from mail
-            </button>
+            <button class="btn btn-light fw-semibold" @disabled($confirmed)><i class="fas fa-magic me-1"></i>Generate from mail</button>
         </form>
     </div>
+</div>
 
-    @if (session('status'))
-        <div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>{{ session('status') }}</div>
+@include('partials.alerts')
+
+@if (! $update)
+    <div class="card text-center p-5">
+        <i class="far fa-envelope-open fa-3x text-muted mb-3"></i>
+        <h2 class="h5">No update yet for today</h2>
+        <p class="text-muted mb-0">Send a mail with the subject "work update", then click Generate from mail.</p>
+    </div>
+@else
+    @if (! empty($brief['summary']))
+        <div class="card card-body summary-card mb-4">
+            <span class="small fw-bold text-uppercase text-muted">Today at a glance</span>
+            <p class="fs-5 mb-0">{{ implode(' ', $brief['summary']) }}</p>
+        </div>
     @endif
 
-    @if ($errors->any())
-        <div class="alert alert-danger"><i class="fas fa-times-circle me-2"></i>{{ $errors->first() }}</div>
-    @endif
-    @if ($update?->brief)
-        @include('partials.brief', ['brief' => $update->brief])
-    @endif
     <div class="row g-4">
         <div class="col-lg-8">
-            @if ($update)
-                <form method="post" action="{{ route('update.confirm') }}">
-                    @csrf
-                    <div class="row g-3">
-                        @foreach ($fields as $field)
-                            <div class="col-md-6">
-                                <div class="card field-card field-{{ $field }} h-100">
-                                    <div class="card-body">
-                                        <label class="form-label fw-bold d-flex justify-content-between" for="{{ $field }}">
-                                            <span><i class="fas {{ $meta[$field][1] }} field-icon me-2"></i>{{ $meta[$field][0] }}</span>
-                                            <span class="badge bg-light text-dark">{{ count($update->$field) }}</span>
-                                        </label>
-                                        <textarea class="form-control" id="{{ $field }}" name="{{ $field }}"
-                                            placeholder="{{ $meta[$field][2] }}">{{ old($field, implode("\n", $update->$field)) }}</textarea>
-                                        <div class="form-text">One point per line.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
+            @if (! empty($brief['speak']))
+                <div class="card card-body speak-card mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h5 fw-bold mb-0"><i class="fas fa-microphone me-2 text-primary"></i>Say this in the meeting</h2>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="copySpeak"><i class="far fa-copy me-1"></i>Copy</button>
                     </div>
-                    <div class="d-grid d-md-flex justify-content-md-end mt-3">
-                        <button class="btn btn-success btn-lg">
-                            <i class="fas fa-check-double me-2"></i>{{ $confirmed ? 'Save changes' : 'Confirm update' }}
-                        </button>
-                    </div>
-                </form>
-            @else
-                <div class="card text-center p-5">
-                    <i class="far fa-envelope-open fa-3x text-muted mb-3"></i>
-                    <h2 class="h5">No update yet for today</h2>
-                    <p class="text-muted mb-0">Send your work update mail, then click <strong>Generate from mail</strong>.</p>
+                    <p class="mb-0 lh-lg" id="speakText">{{ implode(' ', $brief['speak']) }}</p>
                 </div>
             @endif
-        </div>
 
-        <aside class="col-lg-4">
-            <div class="card mb-3">
-                <div class="card-body">
-                    <h2 class="h6 fw-bold mb-3"><i class="fas fa-route me-2"></i>How it works</h2>
-                    @foreach ([
-                        'Send a mail with the subject "work update".',
-                        'Click Generate from mail.',
-                        'Check each box and correct any mistakes.',
-                        'Confirm before the meeting.',
-                    ] as $step)
-                        <div class="d-flex gap-2 mb-2">
-                            <span class="step-no">{{ $loop->iteration }}</span>
-                            <span class="small">{{ $step }}</span>
+            <form method="post" action="{{ route('update.confirm') }}" id="updateForm">
+                @csrf
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 fw-bold mb-0">My points</h2>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="editToggle"><i class="fas fa-pen me-1"></i>Edit</button>
+                </div>
+
+                <div class="row g-3">
+                    @foreach ($fields as $field)
+                        <div class="col-md-6">
+                            <div class="card field-card field-{{ $field }} h-100">
+                                <div class="card-body">
+                                    <h3 class="h6 fw-bold"><i class="fas {{ $meta[$field][1] }} field-icon me-2"></i>{{ $meta[$field][0] }}</h3>
+                                    <ul class="points view-mode">
+                                        @forelse ($update->$field as $item)
+                                            <li>{{ $item }}</li>
+                                        @empty
+                                            <li class="text-muted">Nothing here</li>
+                                        @endforelse
+                                    </ul>
+                                    <textarea class="form-control edit-mode" name="{{ $field }}" aria-label="{{ $meta[$field][0] }}"
+                                        placeholder="One point per line">{{ old($field, implode("\n", $update->$field)) }}</textarea>
+                                </div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
-            </div>
 
-            <div class="card mb-3">
-                <div class="card-body">
-                    <h2 class="h6 fw-bold"><i class="fas fa-lightbulb me-2 text-warning"></i>Sample mail</h2>
-                    <pre class="sample p-3 mb-2">Done: Login page
-Pending: Report export
-Blocker: Waiting for API key
-Today: Test the export</pre>
-                    <p class="small text-muted mb-0">Short, clear points give better summaries.</p>
+                <div class="d-grid d-md-flex justify-content-md-end mt-3">
+                    <button class="btn btn-brand btn-lg px-5"><i class="fas fa-check-double me-2"></i>{{ $confirmed ? 'Save changes' : 'Confirm update' }}</button>
                 </div>
-            </div>
+            </form>
+        </div>
 
-            <div class="card">
-                <div class="card-body small">
-                    <h2 class="h6 fw-bold"><i class="fas fa-shield-alt me-2 text-success"></i>Good to know</h2>
-                    <ul class="ps-3 mb-0">
-                        <li>The latest matching sent mail from the last 3 days is used.</li>
-                        <li>AI can make mistakes, so always check before confirming.</li>
-                        <li>Generating again replaces an unconfirmed draft.</li>
-                        <li>Don't put passwords or keys in your mail.</li>
-                    </ul>
+        <div class="col-lg-4">
+            @foreach ([
+                'prepare' => ['Prepare today', 'fa-clipboard-check text-success'],
+                'contact' => ['Contact', 'fa-phone-alt text-primary'],
+                'scheduled' => ['Scheduled and due', 'fa-clock text-warning'],
+            ] as $key => [$title, $icon])
+                <div class="card card-body mb-3">
+                    <h2 class="h6 fw-bold mb-3"><i class="fas {{ $icon }} me-2"></i>{{ $title }}</h2>
+                    @forelse ($brief[$key] ?? [] as $item)
+                        @if ($key === 'prepare')
+                            <label class="member check-item small"><input type="checkbox" class="form-check-input m-0"><span>{{ $item }}</span></label>
+                        @else
+                            <div class="member small">{{ $item }}</div>
+                        @endif
+                    @empty
+                        <p class="small text-muted mb-0">Nothing mentioned</p>
+                    @endforelse
                 </div>
-            </div>
-        </aside>
+            @endforeach
+        </div>
     </div>
-</main>
+@endif
 @endsection
+
 @push('scripts')
 <script>
     document.getElementById('generateForm').addEventListener('submit', function () {
         const button = this.querySelector('button');
         button.disabled = true;
         button.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Reading your mail...';
+    });
+
+    document.getElementById('editToggle')?.addEventListener('click', function () {
+        const editing = document.getElementById('updateForm').classList.toggle('editing');
+        this.textContent = editing ? 'Close editor' : 'Edit';
+    });
+
+    document.getElementById('copySpeak')?.addEventListener('click', async function () {
+        await navigator.clipboard.writeText(document.getElementById('speakText').textContent.trim());
+        this.textContent = 'Copied';
     });
 </script>
 @endpush
