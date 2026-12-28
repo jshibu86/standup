@@ -61,7 +61,7 @@ Tomorrow: Team view screen due
 | Screens            | Blade, Bootstrap 5.3, Font Awesome 5        |
 | Local environment  | Docker Compose                              |
 
-## First-time setup
+### First-time setup
 
 You need Git and Docker Desktop. PHP and Composer run inside Docker.
 
