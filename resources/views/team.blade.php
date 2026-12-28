@@ -15,7 +15,7 @@
 </div>
 
 @include('partials.alerts')
-
+<a class="btn btn-outline-primary mb-3" href="/team/meeting"><i class="fas fa-play me-1"></i>Start meeting</a>
 <form method="post" action="/team/suggest" class="mb-3">
     @csrf
     <button class="btn btn-brand"><i class="fas fa-magic me-1"></i>Get team suggestions</button>

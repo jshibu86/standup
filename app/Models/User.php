@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use \Spatie\Permission\Traits\HasRoles;
+use App\Models\Team;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -29,5 +30,12 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function visibleUserIds()
+    {
+        $teamIds = Team::where('lead_id', $this->id)->pluck('id');
+
+        return static::whereIn('team_id', $teamIds)->pluck('id')->push($this->id)->unique();
     }
 }

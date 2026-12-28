@@ -84,7 +84,12 @@ class UpdateController extends Controller
 
         $update->confirmed_at = now();
         $update->save();
-
+        foreach ($update->blockers as $text) {
+            Blocker::where('user_id', $update->user_id)
+                ->where('text', $text)
+                ->where('status', '!=', 'resolved')
+                ->firstOr(fn () => Blocker::create(['user_id' => $update->user_id, 'text' => $text]));
+        }
         return back()->with('status', 'Update confirmed.');
     }
 

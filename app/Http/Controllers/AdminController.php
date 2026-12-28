@@ -69,4 +69,26 @@ class AdminController extends Controller
 
         return back()->with('status', 'Member removed.');
     }
+
+    public function repositories(Request $request, Team $team)
+    {
+        $this->guard();
+        $repos = array_values(array_filter(array_map('trim', explode(',', (string) $request->input('repositories')))));
+
+        foreach ($repos as $repo) {
+            abort_unless(preg_match('#^[\w.-]+/[\w.-]+$#', $repo), 422, 'Use the owner/repository format.');
+        }
+        $team->update(['repositories' => $repos]);
+
+        return back()->with('status', 'Repositories saved.');
+    }
+
+    public function githubUsername(Request $request, User $user)
+    {
+        $this->guard();
+        $data = $request->validate(['github_username' => 'nullable|alpha_dash|max:39']);
+        User::whereKey($user->id)->update($data);
+
+        return back()->with('status', 'GitHub username saved.');
+    }
 }

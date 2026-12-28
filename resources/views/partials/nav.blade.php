@@ -2,6 +2,8 @@
     $menus = [
         ['dashboard', 'My update', 'fa-user', true],
         ['team', 'Team view', 'fa-users', \App\Models\Team::where('lead_id', auth()->id())->exists()],
+        ['weekly-report', 'Weekly report', 'fa-file-alt', \App\Models\Team::where('lead_id', auth()->id())->exists()],
+        ['ask', 'Ask', 'fa-comment-dots', true],
         ['admin', 'Admin', 'fa-cog', auth()->user()->hasRole('admin')],
         ['settings', 'Settings', 'fa-sliders-h', auth()->user()->hasRole('admin')],
     ];

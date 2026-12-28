@@ -75,6 +75,21 @@
                     @empty
                         <p class="text-muted text-center py-3 mb-0">No members yet. Add one below.</p>
                     @endforelse
+                    <form method="post" action="/admin/teams/{{ $team->id }}/repositories" class="input-group mt-3">
+                        @csrf
+                        <input class="form-control" name="repositories" placeholder="owner/repo, owner/repo2"
+                            value="{{ implode(', ', $team->repositories ?? []) }}">
+                        <button class="btn btn-outline-primary">Save repos</button>
+                    </form>
+
+                    @foreach ($team->members as $member)
+                        <form method="post" action="/admin/users/{{ $member->id }}/github" class="input-group input-group-sm mt-2">
+                            @csrf
+                            <span class="input-group-text">{{ $member->name }}</span>
+                            <input class="form-control" name="github_username" placeholder="GitHub username" value="{{ $member->github_username }}">
+                            <button class="btn btn-outline-secondary">Save</button>
+                        </form>
+                    @endforeach
                 </div>
 
                 <div class="card-footer bg-transparent">

@@ -39,10 +39,14 @@ class GenerateUpdate implements ShouldQueue
         $previous = DailyUpdate::where('user_id', $this->userId)
             ->where('work_date', '<', $today)->latest('work_date')->first();
 
+        $commits = app(\App\Services\GitHubService::class)
+            ->commits(\App\Models\User::findOrFail($this->userId));
+
         $result = (new UpdateSummarizer)->prompt(
             'Today: '.today()->format('l, d M Y')
                 ."\nMail sent: ".$mails[0]['date']
                 ."\nCarried over: ".implode('; ', $previous?->pending ?? [])
+                ."\nCommits: ".implode('; ', $commits)
                 ."\n\nMail:\n".$mails[0]['body'],
             provider: Lab::Gemini,
             model: 'gemini-3.5-flash-lite',
