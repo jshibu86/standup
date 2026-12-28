@@ -78,7 +78,7 @@ class UpdateController extends Controller
         return back()->with('status', $message);
     }
 
-    public function confirm(Request $request)
+   public function confirm(Request $request)
     {
         $update = $this->today();
         abort_unless($update, 404);
@@ -93,15 +93,11 @@ class UpdateController extends Controller
 
         $update->confirmed_at = now();
         $update->save();
-        foreach ($update->blockers as $text) {
-            Blocker::where('user_id', $update->user_id)
-                ->where('text', $text)
-                ->where('status', '!=', 'resolved')
-                ->firstOr(fn () => Blocker::create(['user_id' => $update->user_id, 'text' => $text]));
-        }
+
+        \App\Models\Blocker::syncFrom($update);
+
         return back()->with('status', 'Update confirmed.');
     }
-
     private function today(): ?DailyUpdate
     {
         return DailyUpdate::where('user_id', auth()->id())

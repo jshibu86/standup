@@ -60,4 +60,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/admin/teams/{team}/repositories', [AdminController::class, 'repositories']);
     Route::post('/admin/users/{user}/github', [AdminController::class, 'githubUsername']);
+
+    Route::get('/blockers', [\App\Http\Controllers\BlockerController::class, 'index']);
+    Route::patch('/blockers/{blocker}', [\App\Http\Controllers\BlockerController::class, 'update']);
+    Route::delete('/blockers/{blocker}', [\App\Http\Controllers\BlockerController::class, 'destroy']);
 });

@@ -2,53 +2,68 @@
     $menus = [
         ['dashboard', 'My update', 'fa-user', true],
         ['team', 'Team view', 'fa-users', \App\Models\Team::where('lead_id', auth()->id())->exists()],
+        ['blockers', 'Blockers', 'fa-exclamation-triangle', true],
         ['weekly-report', 'Weekly report', 'fa-file-alt', \App\Models\Team::where('lead_id', auth()->id())->exists()],
         ['ask', 'Ask', 'fa-comment-dots', true],
         ['admin', 'Admin', 'fa-cog', auth()->user()->hasRole('admin')],
         ['settings', 'Settings', 'fa-sliders-h', auth()->user()->hasRole('admin')],
     ];
 @endphp
-<nav class="navbar navbar-dark topbar">
-    <div class="container">
-        <a class="navbar-brand" href="/dashboard">
+<div class="mobile-bar d-lg-none">
+    <button class="btn text-white" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu">
+        <i class="fas fa-bars"></i>
+    </button>
+    <strong class="text-white">{{ $siteName }}</strong>
+</div>
+
+<aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main menu">
+    <div class="side-inner">
+        <a class="side-brand" href="/dashboard">
             @if ($siteLogo)
-                <img src="{{ asset($siteLogo) }}" alt="{{ $siteName }}" class="brand-logo">
+                <img src="{{ asset($siteLogo) }}" alt="{{ $siteName }}" class="brand-logo full">
             @else
-                <i class="fas fa-users me-2"></i>{{ $siteName }}
+                <span class="full text-white fw-bold">{{ $siteName }}</span>
             @endif
+            @if ($siteIcon) <img src="{{ asset($siteIcon) }}" alt="" class="mini-logo"> @endif
         </a>
-        <div class="d-flex flex-wrap gap-2 align-items-center">
+
+        <nav class="side-menu">
             @foreach ($menus as [$path, $label, $icon, $visible])
                 @if ($visible)
                     @php $active = request()->is($path, $path.'/*'); @endphp
-                    <a class="menu-link {{ $active ? 'active' : '' }}" href="/{{ $path }}"
+                    <a class="menu-link {{ $active ? 'active' : '' }}" href="/{{ $path }}" title="{{ $label }}"
                        @if ($active) aria-current="page" @endif>
-                        <i class="fas {{ $icon }} me-1"></i>{{ $label }}
+                        <i class="fas {{ $icon }} fa-fw"></i><span class="label">{{ $label }}</span>
                     </a>
                 @endif
             @endforeach
-            <div class="dropdown">
-                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="dropdown" aria-label="Change theme">
-                    <i class="fas fa-palette"></i>
+        </nav>
+
+        <div class="side-foot">
+            <div class="dropup">
+                <button class="menu-link" type="button" data-bs-toggle="dropdown" title="Theme">
+                    <i class="fas fa-palette fa-fw"></i><span class="label">Theme</span>
                 </button>
-                <div class="dropdown-menu dropdown-menu-end p-3">
-                    <div class="small fw-bold mb-2">Colour</div>
+                <div class="dropdown-menu p-3">
                     <div class="d-flex gap-2 mb-3">
                         @foreach (['indigo' => '#4f46e5', 'emerald' => '#059669', 'ocean' => '#0369a1', 'rose' => '#e11d48', 'slate' => '#334155'] as $name => $hex)
-                            <button type="button" class="swatch" style="background:{{ $hex }}" data-set-color="{{ $name }}"
-                                    title="{{ ucfirst($name) }}" aria-label="{{ ucfirst($name) }}"></button>
+                            <button type="button" class="swatch" style="background:{{ $hex }}" data-set-color="{{ $name }}" aria-label="{{ ucfirst($name) }}"></button>
                         @endforeach
                     </div>
                     <div class="btn-group w-100">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-set-mode="light"><i class="fas fa-sun me-1"></i>Light</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-set-mode="dark"><i class="fas fa-moon me-1"></i>Dark</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-set-mode="light">Light</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-set-mode="dark">Dark</button>
                     </div>
                 </div>
             </div>
+            <button class="menu-link d-none d-lg-flex" type="button" title="Collapse or expand"
+                    onclick="localStorage.setItem('mini', document.documentElement.classList.toggle('mini') ? 1 : 0)">
+                <i class="fas fa-angle-double-left fa-fw"></i><span class="label">Collapse</span>
+            </button>
             <form method="post" action="/logout">
                 @csrf
-                <button class="btn btn-sm btn-outline-light"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+                <button class="menu-link" title="Logout"><i class="fas fa-sign-out-alt fa-fw"></i><span class="label">Logout</span></button>
             </form>
         </div>
     </div>
-</nav>
+</aside>
