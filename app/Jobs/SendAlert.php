@@ -22,18 +22,19 @@ class SendAlert implements ShouldQueue
             return;
         }
 
-        $config = config('services.whatsapp');
         $text = fn (?array $items, int $max = 130) => \Illuminate\Support\Str::of(implode(' • ', $items ?? []))
             ->squish()->limit($max)->value() ?: 'Nothing';
 
         $values = [
             $user->name,
-            $text($update->brief['summary'] ?? [], 200),
+            \Illuminate\Support\Str::limit(implode(' ', $update->brief['summary'] ?? []) ?: 'Nothing', 200),
             $text($update->done),
             $text($update->brief['prepare'] ?? []),
             $text($update->brief['contact'] ?? []),
             $text($update->blockers),
         ];
+
+        $config = config('services.whatsapp');
 
         Http::withToken($config['token'])
             ->post("https://graph.facebook.com/{$config['version']}/{$config['phone_id']}/messages", [
@@ -41,7 +42,7 @@ class SendAlert implements ShouldQueue
                 'to' => $user->phone,
                 'type' => 'template',
                 'template' => [
-                    'name' => 'standup_ready',
+                    'name' => 'standup_brief',
                     'language' => ['code' => 'en'],
                     'components' => [[
                         'type' => 'body',

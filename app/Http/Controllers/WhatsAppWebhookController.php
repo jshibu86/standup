@@ -42,7 +42,9 @@ class WhatsAppWebhookController extends Controller
             return;
         }
 
-        if (strtoupper(trim($message['text']['body'] ?? '')) !== 'OK') {
+        $reply = $message['button']['text'] ?? $message['text']['body'] ?? '';
+
+        if (strtoupper(trim($reply)) !== 'OK') {
             $this->reply($user, "Reply OK to confirm today's update, or open StandUp to edit it.");
             return;
         }
